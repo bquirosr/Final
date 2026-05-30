@@ -1,10 +1,11 @@
 import sqlite3
 import sys
  
-# ── Base de datos ─────────────────────────────────────────────────────────────
+# Conectar
 con = sqlite3.connect("tienda.db")
 c   = con.cursor()
  
+# Base de datos
 def base():
     c.execute("""
         CREATE TABLE IF NOT EXISTS productos (
@@ -40,9 +41,7 @@ def db_eliminar(id_):
     con.commit()
  
  
-# ══════════════════════════════════════════════════════════════════════════════
-# MODO TERMINAL
-# ══════════════════════════════════════════════════════════════════════════════
+# Modo Terminal
  
 def limpiar_pantalla():
     import os
@@ -67,11 +66,11 @@ def ver_tabla_terminal():
     for f in filas:
         stock = f[3]
         if stock <= 0:
-            estado = "❌"
+            estado = "No se encuentra nada"
         elif stock < 5:
-            estado = "⚠️ "
+            estado = "Se está quedando sin unidades"
         else:
-            estado = "✅"
+            estado = "Correcto"
         print(f"  {f[0]:<5} {f[1]:<20} {f[2]:<15} {estado}{str(stock):<6} ${float(f[4]):,.2f}")
     print("  " + "─" * 58)
     total = len(filas)
@@ -85,31 +84,31 @@ def input_numero(prompt, tipo=float):
         try:
             return tipo(val)
         except ValueError:
-            print("  ⚠  Ingresa un número válido.")
+            print("Ingresa un número válido.")
  
 def agregar_terminal():
     encabezado()
-    print("  [ AGREGAR PRODUCTO ]\n")
+    print("Agrega un nuevo producto\n")
     producto  = input("  Producto:  ").strip()
     categoria = input("  Categoría: ").strip()
     if not producto or not categoria:
-        print("  ⚠  El producto y categoría no pueden estar vacíos.")
+        print("El producto y categoría no pueden estar vacíos.")
         pausar(); return
     stock  = input_numero("  Stock:    ", int)
     precio = input_numero("  Precio:   ", float)
     db_insertar(producto, categoria, stock, precio)
-    print(f"\n  ✅  '{producto}' agregado correctamente.")
+    print(f"\n '{producto}' agregado correctamente.")
     pausar()
  
 def actualizar_terminal():
     ver_tabla_terminal()
-    print("  [ ACTUALIZAR PRODUCTO ]\n")
+    print("Actualizar producto\n")
     filas = db_leer()
     if not filas:
         pausar(); return
     id_ = input_numero("  ID a actualizar: ", int)
     if not any(f[0] == id_ for f in filas):
-        print("  ⚠  ID no encontrado.")
+        print("ID no encontrado.")
         pausar(); return
     print()
     producto  = input("  Nuevo producto:  ").strip()
@@ -120,34 +119,34 @@ def actualizar_terminal():
     stock  = input_numero("  Nuevo stock:    ", int)
     precio = input_numero("  Nuevo precio:   ", float)
     db_actualizar(id_, producto, categoria, stock, precio)
-    print(f"\n  ✅  ID {id_} actualizado correctamente.")
+    print(f"\nID {id_} actualizado correctamente.")
     pausar()
  
 def eliminar_terminal():
     ver_tabla_terminal()
-    print("  [ ELIMINAR PRODUCTO ]\n")
+    print("Eliminar producto\n")
     filas = db_leer()
     if not filas:
         pausar(); return
     id_ = input_numero("  ID a eliminar: ", int)
     if not any(f[0] == id_ for f in filas):
-        print("  ⚠  ID no encontrado.")
+        print("ID no encontrado.")
         pausar(); return
     confirmar = input(f"  ¿Confirmar eliminación del ID {id_}? (s/n): ").strip().lower()
     if confirmar == "s":
         db_eliminar(id_)
-        print(f"\n  ✅  ID {id_} eliminado.")
+        print(f"\nID {id_} eliminado.")
     else:
         print("  Operación cancelada.")
     pausar()
  
 def buscar_terminal():
     encabezado()
-    print("  [ BUSCAR PRODUCTO ]\n")
+    print("Buscar producto\n")
     q = input("  Buscar: ").strip().lower()
     filas = [f for f in db_leer() if q in f[1].lower() or q in f[2].lower()]
     if not filas:
-        print("\n  Sin resultados.\n")
+        print("\n Sin resultados.\n")
     else:
         print(f"\n  {'ID':<5} {'Producto':<20} {'Categoría':<15} {'Stock':<8} {'Precio'}")
         print("  " + "─" * 58)
@@ -176,21 +175,19 @@ def modo_terminal():
         elif opcion == "4": eliminar_terminal()
         elif opcion == "5": buscar_terminal()
         elif opcion == "0":
-            print("\n  Hasta luego 👋\n"); break
+            print("\nHas salido, nos vemos pronto\n"); break
         else:
-            print("  ⚠  Opción inválida."); pausar()
+            print("Opción inválida."); pausar()
  
  
-# ══════════════════════════════════════════════════════════════════════════════
-# MODO GUI (customtkinter)
-# ══════════════════════════════════════════════════════════════════════════════
+# Modo Gui (Tkintel)
  
 def modo_gui():
     try:
         import customtkinter as ctk
         from tkinter import ttk, messagebox
     except ImportError:
-        print("\n  ⚠  customtkinter no está instalado.")
+        print("\ncustomtkinter no está instalado.")
         print("  Instálalo con:  pip install customtkinter\n")
         sys.exit(1)
  
@@ -449,7 +446,7 @@ def modo_gui():
  
 def menu_inicio():
     print("\n" + "═" * 50)
-    print("   📦  INVENTARIO DE TIENDA")
+    print("Bienvenido al Inventario de Tienda!")
     print("═" * 50)
     print("""
   ¿Cómo deseas ejecutar la aplicación?
@@ -464,7 +461,7 @@ def menu_inicio():
     elif opcion == "2":
         modo_gui()
     elif opcion == "0":
-        print("\n  Hasta luego 👋\n")
+        print("\nHas salido, nos vemos pronto.\n")
     else:
         print("\n  Opción inválida.\n")
         menu_inicio()
